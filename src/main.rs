@@ -1,8 +1,8 @@
 use std::env; use std::fs; use std::path::PathBuf;
-fn state_path() -> PathBuf { dirs::state_dir().map(|p| p.join("sigmaos/dhcp.json")).unwrap_or_else(|| PathBuf::from("/var/lib/sigmaos/dhcp.json"))) }
+fn state_path() -> PathBuf { dirs::state_dir().map(|p| p.join("sigmaos/dhcp.json")).unwrap_or_else(|| PathBuf::from("/var/lib/sigmaos/dhcp.json")) }
 fn load() -> sigmaos_dhcp_client::DhcpConfig {
     let path = state_path();
-    if path.exists() { sigmaos_dhcp_client::DhcpConfig::from_json(&fs::read_to_string(&path).unwrap_or_default()).unwrap_or_default() }
+    if path.exists() { sigmaos_dhcp_client::DhcpConfig::from_json(&fs::read_to_string(&path).unwrap()).unwrap_or_else(|_| sigmaos_dhcp_client::DhcpConfig::new()) }
     else { sigmaos_dhcp_client::DhcpConfig::new() }
 }
 fn save(cfg: &sigmaos_dhcp_client::DhcpConfig) -> Result<(), Box<dyn std::error::Error>> {
