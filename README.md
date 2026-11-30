@@ -1,16 +1,13 @@
 # SigmaOS-dhcp-client
 
-SigmaOS SigmaOS-dhcp-client component
+SigmaOS component: **dhcp-client**.
 
-- **Category:** Components
-- **Engine:** component
-- **Language:** Rust
+## Overview
+DHCP client for SigmaOS.
 
-## Build & Test
+## Commands
 
-```sh
-cargo build
-cargo test
-```
+`sigmaos-dhcp-client` — DHCP client.
 
-Part of the SigmaOS multi-repository component ecosystem.
+- add/list/enable/disable/path
+- State persists under `$XDG_STATE_HOME/sigmaos/`.

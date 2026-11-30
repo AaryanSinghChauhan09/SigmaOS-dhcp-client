@@ -2,11 +2,14 @@
 name = "sigmaos_dhcp_client"
 version = "0.1.0"
 edition = "2021"
-license = "MIT"
-description = "SigmaOS dhcp-client component inspired by Linux Mint / Omarchy / Arch Linux."
+license = "GPL-3.0-or-later"
+description = "SigmaOS component: dhcp-client"
 
 [dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+dirs = "5.0"
 
-[lib]
-name = "sigmaos_dhcp_client"
-path = "src/lib.rs"
+[[bin]]
+name = "sigmaos-dhcp-client"
+path = "src/main.rs"
