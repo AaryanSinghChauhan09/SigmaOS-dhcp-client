@@ -1,0 +1,18 @@
+[package]
+name = "sigmaos-dhcp-client"
+version = "0.1.0"
+edition = "2021"
+authors = ["Aaryan Singh Chauhan <aaryan.singh.chauhan.09@gmail.com>"]
+description = "SigmaOS DHCP client — lease management with JSON state persistence"
+license = "GPL-3.0-or-later"
+
+[[bin]]
+name = "sigmaos-dhcp-client"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+dirs = "5"
+
+[dev-dependencies]

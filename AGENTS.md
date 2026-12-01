@@ -1,0 +1,20 @@
+# AGENTS.md — SigmaOS-dhcp-client
+
+## Build & Test
+
+```sh
+cargo build
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+## Rules
+
+- No unsafe code.
+- No hardcoded secrets.
+- GPL-3.0-or-later.
+- Single `main` branch; feature branches only for work needing tests, merged after tests pass.
+- Docs live in the GitHub Wiki; keep `docs/` minimal staging content.
+- Follow SOLID, DRY, KISS, YAGNI; fail-fast errors; secure defaults.
+- Component manifest: `COMPONENT.toml`.
