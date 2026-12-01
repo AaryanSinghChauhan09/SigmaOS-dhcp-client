@@ -1,11 +1,13 @@
 use std::env;
 use std::fs;
 use std::path::PathBuf;
+
 fn state_path() -> PathBuf {
     dirs::state_dir()
         .map(|p| p.join("sigmaos/dhcp.json"))
         .unwrap_or_else(|| PathBuf::from("/var/lib/sigmaos/dhcp.json"))
 }
+
 fn load() -> sigmaos_dhcp_client::DhcpConfig {
     let path = state_path();
     if path.exists() {
@@ -15,6 +17,7 @@ fn load() -> sigmaos_dhcp_client::DhcpConfig {
         sigmaos_dhcp_client::DhcpConfig::new()
     }
 }
+
 fn save(cfg: &sigmaos_dhcp_client::DhcpConfig) -> Result<(), Box<dyn std::error::Error>> {
     let path = state_path();
     if let Some(parent) = path.parent() {
@@ -23,6 +26,7 @@ fn save(cfg: &sigmaos_dhcp_client::DhcpConfig) -> Result<(), Box<dyn std::error:
     fs::write(&path, cfg.to_json()?)?;
     Ok(())
 }
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {

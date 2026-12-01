@@ -2,9 +2,23 @@
 name = "sigmaos-dhcp-client"
 id = "sigmaos-dhcp-client"
 kind = "component"
+tier = 2
+stability = "beta"
+language = "rust"
 license = "GPL-3.0-or-later"
+description = "SigmaOS DHCP client — lease management with JSON state persistence"
+upstream = []
+
+[contract]
+provides = ["dhcp_lease_management"]
+depends_on = []
 
 [component.metadata]
 category = "sigmaos"
 branch = "main"
 docs = "github-wiki"
+
+[maturity]
+status = "Implemented"
+test_evidence = "cargo test: 1 passed; cargo build/clippy/fmt clean"
+next_milestone = "Hardware and runtime integration"

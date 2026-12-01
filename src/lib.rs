@@ -9,6 +9,7 @@ use std::fmt;
 pub enum DhcpError {
     InvalidLease(String),
 }
+
 impl fmt::Display for DhcpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -16,6 +17,7 @@ impl fmt::Display for DhcpError {
         }
     }
 }
+
 impl std::error::Error for DhcpError {}
 
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -39,6 +41,7 @@ impl DhcpConfig {
             leases: BTreeMap::new(),
         }
     }
+
     pub fn add_lease(&mut self, lease: DhcpLease) -> Result<(), DhcpError> {
         if lease.ip.is_empty() {
             return Err(DhcpError::InvalidLease("ip empty".into()));
@@ -46,12 +49,15 @@ impl DhcpConfig {
         self.leases.insert(lease.ip.clone(), lease);
         Ok(())
     }
+
     pub fn list_leases(&self) -> Vec<&DhcpLease> {
         self.leases.values().collect()
     }
+
     pub fn to_json(&self) -> Result<String, serde_json::Error> {
         serde_json::to_string_pretty(self)
     }
+
     pub fn from_json(s: &str) -> Result<Self, serde_json::Error> {
         serde_json::from_str(s)
     }
@@ -60,6 +66,7 @@ impl DhcpConfig {
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn test_add_lease() {
         let mut cfg = DhcpConfig::new();
