@@ -1,9 +1,9 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 SigmaOS Contributors
 
 //! SigmaDHCP - System DHCP Client
 //!
-//! SigmaDHCP provides system DHCP client functionality for SigmaOS, inspired by dhclient from Linux.
+//! SigmaDHCP provides system DHCP client functionality for SigmaOS, SigmaOS-native component
 
 extern crate alloc;
 
