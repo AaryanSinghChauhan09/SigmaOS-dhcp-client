@@ -80,3 +80,6 @@ mod tests {
         assert_eq!(cfg.list_leases().len(), 1);
     }
 }
+
+// Additional engine modules
+pub mod sigmadhcp;
