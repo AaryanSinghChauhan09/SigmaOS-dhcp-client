@@ -18,3 +18,7 @@ cargo fmt --check
 - Docs live in the GitHub Wiki; keep `docs/` minimal staging content.
 - Follow SOLID, DRY, KISS, YAGNI; fail-fast errors; secure defaults.
 - Component manifest: `COMPONENT.toml`.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-dhcp-client-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
