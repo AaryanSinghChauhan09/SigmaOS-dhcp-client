@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dhcp-client-maintenance
-description: Maintain SigmaOS-dhcp-client (sigmaos): SigmaOS DHCP client — lease management with JSON state persistence
+description: "Maintain SigmaOS-dhcp-client (sigmaos): SigmaOS DHCP client — lease management with JSON state persistence"
 ---
 
 # SigmaOS-dhcp-client Maintenance & Parity Skill
