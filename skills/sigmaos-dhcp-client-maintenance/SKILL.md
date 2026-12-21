@@ -25,12 +25,12 @@ Use this skill whenever modifying `SigmaOS-dhcp-client` code, tests, manifests, 
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Implemented
+- **Test Evidence:** cargo test: 1 passed; cargo build/clippy/fmt clean
+- **Next Milestone:** Hardware and runtime integration
+- **CI Workflows:** ci.yml, component-ci.yml
+- **Git State:** `main` @ f3364bb; uncommitted changes present
 
 ## 3. Rules & Guidelines
 
