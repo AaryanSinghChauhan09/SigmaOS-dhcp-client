@@ -1,19 +1,41 @@
 # SigmaOS-dhcp-client
 
-SigmaOS component: **dhcp-client**.
+> SigmaOS DHCP client — lease management with JSON state persistence
 
-## Overview
-DHCP client for SigmaOS.
+Obtains and manages DHCP leases for SigmaOS interfaces: DISCOVER/OFFER/
+REQUEST/ACK handling, lease renewal, and persistent lease state.
 
-## Commands
+## Details
 
-`sigmaos-dhcp-client` — DHCP client.
+- **Kind:** binary + library (`sigmaos-dhcp-client`, module `sigmadhcp`)
+- **Language:** Rust
+- **Maturity:** Implemented — `cargo test` green; build/clippy/fmt clean
+- **License:** GPL-3.0-or-later
 
-- add/list/enable/disable/path
-- State persists under `$XDG_STATE_HOME/sigmaos/`.
+## Build & Test
+
+```sh
+cargo build --release
+cargo test
+cargo clippy -- -D warnings
+cargo fmt --check
+```
+
+## Usage
+
+```sh
+sigmaos-dhcp-client <command> [interface]
+# commands: list / add / enable / disable / path
+```
+
+Lease state persists as JSON; `src/sigmadhcp.rs` holds the protocol
+implementation.
+
+## What's next
+
+Hardware and runtime integration — see `COMPONENT.toml`.
 
 ## See Also
 
-- [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet connector & registry
-- [SigmaOS-meta](https://github.com/AaryanSinghChauhan09/SigmaOS-meta) — fleet status & agent guide
-- [SigmaOS-ISO](https://github.com/AaryanSinghChauhan09/SigmaOS-ISO) — bootable images + installers
+- [SigmaOS-network-config](https://github.com/AaryanSinghChauhan09/SigmaOS-network-config)
+- [SigmaOS-networkd](https://github.com/AaryanSinghChauhan09/SigmaOS-networkd)
