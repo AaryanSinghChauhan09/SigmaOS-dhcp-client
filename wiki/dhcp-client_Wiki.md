@@ -4,7 +4,7 @@ SigmaOS DHCP client — lease management with JSON state persistence
 
 ## Component contract
 
-- **Provides:** dhcp_lease_management
+- **Provides:** `dhcp_lease_management`
 - **Maturity:** Implemented
 - **Language:** rust
 
