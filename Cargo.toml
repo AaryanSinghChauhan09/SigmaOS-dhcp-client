@@ -5,6 +5,7 @@ edition = "2021"
 authors = ["Aaryan Singh Chauhan <aaryan.singh.chauhan.09@gmail.com>"]
 description = "SigmaOS DHCP client — lease management with JSON state persistence"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-dhcp-client"
 
 [[bin]]
 name = "sigmaos-dhcp-client"
