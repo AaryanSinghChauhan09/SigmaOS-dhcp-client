@@ -38,4 +38,4 @@ Hardware and runtime integration — see `COMPONENT.toml`.
 ## See Also
 
 - [SigmaOS-network-config](https://github.com/AaryanSinghChauhan09/SigmaOS-network-config)
-- [SigmaOS-networkd](https://github.com/AaryanSinghChauhan09/SigmaOS-networkd)
+- [SigmaOS-network](https://github.com/AaryanSinghChauhan09/SigmaOS-network)
