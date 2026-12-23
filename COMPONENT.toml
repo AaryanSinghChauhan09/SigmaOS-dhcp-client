@@ -1,5 +1,5 @@
 [component]
-name = "sigmaos-dhcp-client"
+name = "SigmaOS-dhcp-client"
 id = "sigmaos-dhcp-client"
 kind = "component"
 tier = 2
