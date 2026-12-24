@@ -1,6 +1,6 @@
 # SigmaOS-dhcp-client
 
-> SigmaOS DHCP client — lease management with JSON state persistence
+> DHCP client — lease management with JSON state persistence
 
 Obtains and manages DHCP leases for SigmaOS interfaces: DISCOVER/OFFER/
 REQUEST/ACK handling, lease renewal, and persistent lease state.

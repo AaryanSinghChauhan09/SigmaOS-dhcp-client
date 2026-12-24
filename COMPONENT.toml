@@ -6,7 +6,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 license = "GPL-3.0-or-later"
-description = "SigmaOS DHCP client — lease management with JSON state persistence"
+description = "DHCP client — lease management with JSON state persistence"
 upstream = []
 
 [contract]

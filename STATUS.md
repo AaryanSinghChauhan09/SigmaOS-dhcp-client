@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS DHCP client — lease management with JSON state persistence
+- **Description:** DHCP client — lease management with JSON state persistence
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `sigmaos-dhcp-client` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** Yes

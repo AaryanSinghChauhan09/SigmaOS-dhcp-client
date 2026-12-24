@@ -1,6 +1,6 @@
 # SigmaOS-dhcp-client Component Wiki
 
-SigmaOS DHCP client — lease management with JSON state persistence
+DHCP client — lease management with JSON state persistence
 
 ## Component contract
 
