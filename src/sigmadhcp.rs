@@ -376,217 +376,6 @@ pub fn request_dhcp_lease(interface: &str) -> Result<(), String> {
     get_sigmadhcp().request_lease(interface)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_dhcp_state_display() {
-        assert_eq!(DhcpState::Initializing.to_string(), "initializing");
-        assert_eq!(DhcpState::Bound.to_string(), "bound");
-    }
-
-    #[test]
-    fn test_dhcp_lease() {
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        )
-        .with_dns_servers(vec!["8.8.8.8".to_string()])
-        .with_lease_time(3600)
-        .with_state(DhcpState::Bound);
-
-        assert_eq!(lease.interface, "eth0");
-        assert_eq!(lease.lease_time, 3600);
-        assert_eq!(lease.state, DhcpState::Bound);
-    }
-
-    #[test]
-    fn test_sigmadhcp() {
-        let mut dhcp = SigmaDHCP::new();
-        assert!(!dhcp.is_running());
-        dhcp.start();
-        assert!(dhcp.is_running());
-        dhcp.stop();
-        assert!(!dhcp.is_running());
-    }
-
-    #[test]
-    fn test_sigmadhcp_add_lease() {
-        let mut dhcp = SigmaDHCP::new();
-
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        );
-
-        assert!(dhcp.add_lease(lease).is_ok());
-        assert_eq!(dhcp.lease_count(), 1);
-    }
-
-    #[test]
-    fn test_sigmadhcp_request_lease() {
-        let mut dhcp = SigmaDHCP::new();
-        dhcp.start();
-
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        );
-
-        dhcp.add_lease(lease).unwrap();
-        // No such interface: MAC lookup fails before any network I/O.
-        let lease2 = DhcpLease::new(
-            "no0".to_string(),
-            String::new(),
-            String::new(),
-            String::new(),
-        );
-        dhcp.add_lease(lease2).unwrap();
-        assert!(dhcp.request_lease("no0").is_err());
-        assert_eq!(
-            dhcp.get_lease("no0").unwrap().state,
-            DhcpState::Initializing
-        );
-    }
-
-    #[test]
-    fn test_sigmadhcp_renew_lease() {
-        let mut dhcp = SigmaDHCP::new();
-        dhcp.start();
-
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        );
-
-        dhcp.add_lease(lease).unwrap();
-        // Nonexistent interface fails fast at MAC lookup.
-        dhcp.add_lease(DhcpLease::new(
-            "no0".to_string(),
-            String::new(),
-            String::new(),
-            String::new(),
-        ))
-        .unwrap();
-        assert!(dhcp.renew_lease("no0").is_err());
-    }
-
-    #[test]
-    fn test_sigmadhcp_list_bound_leases() {
-        let mut dhcp = SigmaDHCP::new();
-
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        )
-        .with_state(DhcpState::Bound);
-
-        dhcp.add_lease(lease).unwrap();
-
-        let bound = dhcp.list_bound_leases();
-        assert_eq!(bound.len(), 1);
-    }
-
-    #[test]
-    fn test_sigmadhcp_stats() {
-        let mut dhcp = SigmaDHCP::new();
-
-        let lease = DhcpLease::new(
-            "eth0".to_string(),
-            "192.168.1.100".to_string(),
-            "255.255.255.0".to_string(),
-            "192.168.1.1".to_string(),
-        )
-        .with_state(DhcpState::Bound);
-
-        dhcp.add_lease(lease).unwrap();
-
-        let stats = dhcp.dhcp_stats();
-        assert_eq!(stats.get("total_leases"), Some(&"1".to_string()));
-        assert_eq!(stats.get("bound_leases"), Some(&"1".to_string()));
-    }
-
-    #[test]
-    fn test_dhcp_packet_roundtrip() {
-        let mac = [0x02, 0x00, 0x00, 0x00, 0x00, 0x01];
-        let pkt = build_packet(0xAABBCCDD, mac, DHCP_MSG_OFFER, "testhost", None, None);
-        assert!(pkt.len() > 240);
-        assert_eq!(&pkt[236..240], &DHCP_MAGIC_COOKIE);
-
-        // Build a fake OFFER reply by patching msg type and yiaddr.
-        let mut reply = pkt.clone();
-        reply[0] = 2; // BOOTREPLY
-        reply[16..20].copy_from_slice(&[192, 168, 1, 50]);
-        // Find option 53 in our own packet? Our packet is a request;
-        // instead hand-craft a minimal reply.
-        let mut r = vec![0u8; 240];
-        r[0] = 2;
-        r[1] = 1;
-        r[2] = 6;
-        r[4..8].copy_from_slice(&0xAABBCCDDu32.to_be_bytes());
-        r[16..20].copy_from_slice(&[10, 0, 0, 7]);
-        r[236..240].copy_from_slice(&DHCP_MAGIC_COOKIE);
-        // options: msg type OFFER(2), server id, subnet, router, dns, lease, end
-        let opts: &[u8] = &[
-            53, 1, 2, 54, 4, 10, 0, 0, 1, 1, 4, 255, 255, 255, 0, 3, 4, 10, 0, 0, 1, 6, 8, 10, 0,
-            0, 1, 10, 0, 0, 2, 51, 4, 0, 0, 0, 60, 255,
-        ];
-        r.extend_from_slice(opts);
-        let parsed = parse_reply(&r, 0xAABBCCDD).expect("parse failed");
-        assert_eq!(parsed.msg_type, DHCP_MSG_OFFER);
-        assert_eq!(parsed.offered_ip, [10, 0, 0, 7]);
-        assert_eq!(parsed.server_id, Some([10, 0, 0, 1]));
-        assert_eq!(parsed.subnet_mask, Some([255, 255, 255, 0]));
-        assert_eq!(parsed.router, Some([10, 0, 0, 1]));
-        assert_eq!(parsed.dns_servers.len(), 2);
-        assert_eq!(parsed.lease_time, Some(60));
-
-        // Wrong xid must be rejected.
-        assert!(parse_reply(&r, 0xDEADBEEF).is_none());
-        let _ = reply;
-    }
-
-    #[test]
-    fn test_parse_ipv4() {
-        assert_eq!(parse_ipv4("192.168.1.1"), Some([192, 168, 1, 1]));
-        assert_eq!(parse_ipv4("bad"), None);
-        assert_eq!(parse_ipv4("1.2.3.256"), None);
-    }
-
-    #[test]
-    fn test_request_dhcp_lease_convenience() {
-        init_sigmadhcp();
-
-        {
-            let mut dhcp = get_sigmadhcp();
-            dhcp.start();
-
-            let lease = DhcpLease::new(
-                "eth0".to_string(),
-                "192.168.1.100".to_string(),
-                "255.255.255.0".to_string(),
-                "192.168.1.1".to_string(),
-            );
-
-            dhcp.add_lease(lease).unwrap();
-        }
-
-        let result = request_dhcp_lease("no0");
-        assert!(result.is_err());
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Real BOOTP/DHCP client (RFC 2131) over UDP broadcast
 // ---------------------------------------------------------------------------
@@ -862,4 +651,215 @@ fn parse_ipv4(s: &str) -> Option<[u8; 4]> {
         out[i] = p.parse().ok()?;
     }
     Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_dhcp_state_display() {
+        assert_eq!(DhcpState::Initializing.to_string(), "initializing");
+        assert_eq!(DhcpState::Bound.to_string(), "bound");
+    }
+
+    #[test]
+    fn test_dhcp_lease() {
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        )
+        .with_dns_servers(vec!["8.8.8.8".to_string()])
+        .with_lease_time(3600)
+        .with_state(DhcpState::Bound);
+
+        assert_eq!(lease.interface, "eth0");
+        assert_eq!(lease.lease_time, 3600);
+        assert_eq!(lease.state, DhcpState::Bound);
+    }
+
+    #[test]
+    fn test_sigmadhcp() {
+        let mut dhcp = SigmaDHCP::new();
+        assert!(!dhcp.is_running());
+        dhcp.start();
+        assert!(dhcp.is_running());
+        dhcp.stop();
+        assert!(!dhcp.is_running());
+    }
+
+    #[test]
+    fn test_sigmadhcp_add_lease() {
+        let mut dhcp = SigmaDHCP::new();
+
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        );
+
+        assert!(dhcp.add_lease(lease).is_ok());
+        assert_eq!(dhcp.lease_count(), 1);
+    }
+
+    #[test]
+    fn test_sigmadhcp_request_lease() {
+        let mut dhcp = SigmaDHCP::new();
+        dhcp.start();
+
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        );
+
+        dhcp.add_lease(lease).unwrap();
+        // No such interface: MAC lookup fails before any network I/O.
+        let lease2 = DhcpLease::new(
+            "no0".to_string(),
+            String::new(),
+            String::new(),
+            String::new(),
+        );
+        dhcp.add_lease(lease2).unwrap();
+        assert!(dhcp.request_lease("no0").is_err());
+        assert_eq!(
+            dhcp.get_lease("no0").unwrap().state,
+            DhcpState::Initializing
+        );
+    }
+
+    #[test]
+    fn test_sigmadhcp_renew_lease() {
+        let mut dhcp = SigmaDHCP::new();
+        dhcp.start();
+
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        );
+
+        dhcp.add_lease(lease).unwrap();
+        // Nonexistent interface fails fast at MAC lookup.
+        dhcp.add_lease(DhcpLease::new(
+            "no0".to_string(),
+            String::new(),
+            String::new(),
+            String::new(),
+        ))
+        .unwrap();
+        assert!(dhcp.renew_lease("no0").is_err());
+    }
+
+    #[test]
+    fn test_sigmadhcp_list_bound_leases() {
+        let mut dhcp = SigmaDHCP::new();
+
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        )
+        .with_state(DhcpState::Bound);
+
+        dhcp.add_lease(lease).unwrap();
+
+        let bound = dhcp.list_bound_leases();
+        assert_eq!(bound.len(), 1);
+    }
+
+    #[test]
+    fn test_sigmadhcp_stats() {
+        let mut dhcp = SigmaDHCP::new();
+
+        let lease = DhcpLease::new(
+            "eth0".to_string(),
+            "192.168.1.100".to_string(),
+            "255.255.255.0".to_string(),
+            "192.168.1.1".to_string(),
+        )
+        .with_state(DhcpState::Bound);
+
+        dhcp.add_lease(lease).unwrap();
+
+        let stats = dhcp.dhcp_stats();
+        assert_eq!(stats.get("total_leases"), Some(&"1".to_string()));
+        assert_eq!(stats.get("bound_leases"), Some(&"1".to_string()));
+    }
+
+    #[test]
+    fn test_dhcp_packet_roundtrip() {
+        let mac = [0x02, 0x00, 0x00, 0x00, 0x00, 0x01];
+        let pkt = build_packet(0xAABBCCDD, mac, DHCP_MSG_OFFER, "testhost", None, None);
+        assert!(pkt.len() > 240);
+        assert_eq!(&pkt[236..240], &DHCP_MAGIC_COOKIE);
+
+        // Build a fake OFFER reply by patching msg type and yiaddr.
+        let mut reply = pkt.clone();
+        reply[0] = 2; // BOOTREPLY
+        reply[16..20].copy_from_slice(&[192, 168, 1, 50]);
+        // Find option 53 in our own packet? Our packet is a request;
+        // instead hand-craft a minimal reply.
+        let mut r = vec![0u8; 240];
+        r[0] = 2;
+        r[1] = 1;
+        r[2] = 6;
+        r[4..8].copy_from_slice(&0xAABBCCDDu32.to_be_bytes());
+        r[16..20].copy_from_slice(&[10, 0, 0, 7]);
+        r[236..240].copy_from_slice(&DHCP_MAGIC_COOKIE);
+        // options: msg type OFFER(2), server id, subnet, router, dns, lease, end
+        let opts: &[u8] = &[
+            53, 1, 2, 54, 4, 10, 0, 0, 1, 1, 4, 255, 255, 255, 0, 3, 4, 10, 0, 0, 1, 6, 8, 10, 0,
+            0, 1, 10, 0, 0, 2, 51, 4, 0, 0, 0, 60, 255,
+        ];
+        r.extend_from_slice(opts);
+        let parsed = parse_reply(&r, 0xAABBCCDD).expect("parse failed");
+        assert_eq!(parsed.msg_type, DHCP_MSG_OFFER);
+        assert_eq!(parsed.offered_ip, [10, 0, 0, 7]);
+        assert_eq!(parsed.server_id, Some([10, 0, 0, 1]));
+        assert_eq!(parsed.subnet_mask, Some([255, 255, 255, 0]));
+        assert_eq!(parsed.router, Some([10, 0, 0, 1]));
+        assert_eq!(parsed.dns_servers.len(), 2);
+        assert_eq!(parsed.lease_time, Some(60));
+
+        // Wrong xid must be rejected.
+        assert!(parse_reply(&r, 0xDEADBEEF).is_none());
+        let _ = reply;
+    }
+
+    #[test]
+    fn test_parse_ipv4() {
+        assert_eq!(parse_ipv4("192.168.1.1"), Some([192, 168, 1, 1]));
+        assert_eq!(parse_ipv4("bad"), None);
+        assert_eq!(parse_ipv4("1.2.3.256"), None);
+    }
+
+    #[test]
+    fn test_request_dhcp_lease_convenience() {
+        init_sigmadhcp();
+
+        {
+            let mut dhcp = get_sigmadhcp();
+            dhcp.start();
+
+            let lease = DhcpLease::new(
+                "eth0".to_string(),
+                "192.168.1.100".to_string(),
+                "255.255.255.0".to_string(),
+                "192.168.1.1".to_string(),
+            );
+
+            dhcp.add_lease(lease).unwrap();
+        }
+
+        let result = request_dhcp_lease("no0");
+        assert!(result.is_err());
+    }
 }

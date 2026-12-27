@@ -63,6 +63,9 @@ impl DhcpConfig {
     }
 }
 
+// Additional engine modules
+pub mod sigmadhcp;
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,6 +83,3 @@ mod tests {
         assert_eq!(cfg.list_leases().len(), 1);
     }
 }
-
-// Additional engine modules
-pub mod sigmadhcp;
