@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: DHCP client — lease management with JSON state persistence
- DHCP client — lease management with JSON state persistence
+ SigmaOS component: DHCP client — lease management with JSON state persistence
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
