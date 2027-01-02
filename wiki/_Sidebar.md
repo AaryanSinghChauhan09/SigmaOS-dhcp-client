@@ -1,6 +1,7 @@
 ## SigmaOS-dhcp-client
 
 - [Home](Home.md)
+- [Development-Plan](Development-Plan.md) — SigmaOS-dhcp-client — Development Plan
 - [dhcp-client_Wiki](dhcp-client_Wiki.md) — SigmaOS-dhcp-client Component Wiki
 - [Regression-matrix](Regression-matrix.md) — SigmaOS-SigmaOS-dhcp-client — Regression Matrix
 - [SIGMAOS-DHCP-CLIENT_Wiki](SIGMAOS-DHCP-CLIENT_Wiki.md) — SigmaOS-SigmaOS-dhcp-client Component Wiki
