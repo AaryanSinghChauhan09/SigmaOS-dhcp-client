@@ -1,0 +1,1 @@
+**SigmaOS-dhcp-client** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-dhcp-client) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-dhcp-client/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
